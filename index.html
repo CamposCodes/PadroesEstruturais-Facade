@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padrão Facade - Cafeteria</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --surface: #ffffff;
+            --muted: #6a737d;
+            --border: #e1e4e8;
+            --accent: #0366d6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #d73a49;
+            --shadow: 0 1px 2px rgba(27, 31, 35, 0.04), 0 8px 24px rgba(27, 31, 35, 0.08);
+        }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: #24292e;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0 0 24px 0;
+            color: #0b2d4a;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin: 0 0 14px 0;
+            color: #24292e;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin: 0 0 12px 0;
+            color: #24292e;
+        }
+
+        h4 {
+            font-size: 0.95rem;
+            margin: 0 0 8px 0;
+            color: #24292e;
+        }
+
+        p {
+            margin: 0 0 12px 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h1 {
+            margin-bottom: 8px;
+        }
+
+        .header-description {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat {
+            padding: 12px;
+            background: #f6f8fa;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .section-title {
+            font-weight: 600;
+            color: #24292e;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        button:hover {
+            opacity: 0.95;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(3, 102, 214, 0.2);
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.secondary {
+            background: var(--success);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.warning {
+            background: var(--warning);
+            color: white;
+            border-color: transparent;
+        }
+
+        button.danger {
+            background: var(--danger);
+            color: white;
+            border-color: transparent;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .simulation-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .simulation-box h3 {
+            font-size: 0.95rem;
+            margin: 0 0 8px 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .simulation-box p {
+            font-size: 0.85rem;
+            margin: 0 0 6px 0;
+            color: #24292e;
+        }
+
+        .user-type {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin: 8px 0;
+        }
+
+        .user-type.gerente {
+            background: #e5f5e5;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .user-type.funcionario {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid var(--warning);
+        }
+
+        .console-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .output-panel {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            flex: 1;
+            box-shadow: var(--shadow);
+        }
+
+        .output-line {
+            margin-bottom: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .success {
+            color: #4ec26f;
+        }
+
+        .error {
+            color: #f48771;
+        }
+
+        .warning {
+            color: #dcdcaa;
+        }
+
+        .info {
+            color: #9cdcfe;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .concept {
+            padding: 14px;
+            background: #f6f8fa;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .concept strong {
+            display: block;
+            color: #0b2d4a;
+            margin-bottom: 4px;
+            font-size: 0.95rem;
+        }
+
+        .concept p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #24292e;
+        }
+
+        .flow-diagram {
+            background: linear-gradient(180deg, #f8fafb, #ffffff);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 28px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .flow-step:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .step-number {
+            background: var(--accent);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 12px;
+            flex-shrink: 0;
+            font-size: 0.9rem;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content strong {
+            display: block;
+            color: #0b2d4a;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .step-content p {
+            margin: 0;
+            color: #24292e;
+            font-size: 0.85rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 28px;
+        }
+
+        .benefit-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .benefit-icon {
+            font-size: 1.8rem;
+            margin-bottom: 6px;
+        }
+
+        .benefit-title {
+            font-weight: 600;
+            color: #0b2d4a;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        .benefit-description {
+            font-size: 0.8rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .approach {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .approach-title {
+            font-weight: 700;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+            color: white;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .approach.bad .approach-title {
+            background: var(--danger);
+        }
+
+        .approach.good .approach-title {
+            background: var(--success);
+        }
+
+        .code-block {
+            background: #f6f8fa;
+            border-left: 3px solid var(--border);
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+
+        .approach.bad .code-block {
+            border-left-color: var(--danger);
+            background: #ffe5e5;
+            color: #6e1515;
+        }
+
+        .approach.good .code-block {
+            border-left-color: var(--success);
+            background: #e5f5e5;
+            color: #155e15;
+        }
+
+        .diagram {
+            background: linear-gradient(180deg, #f8fafb, #ffffff);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .diagram-box {
+            background: var(--surface);
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 6px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+
+        .diagram-arrow {
+            text-align: center;
+            color: var(--accent);
+            font-size: 1.2rem;
+            margin: 2px 0;
+        }
+
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 24px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted);
+        }
+
+        @media (max-width: 1000px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 12px auto;
+            }
+
+            h1 {
+                font-size: 1.2rem;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .control-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-tabs button {
+            border-radius: 6px 6px 0 0;
+            border-bottom: 2px solid transparent;
+            flex: none;
+            width: auto;
+            min-width: auto;
+            background: transparent;
+            color: var(--muted);
+            border: 1px solid transparent;
+            padding: 12px 16px;
+        }
+
+        .nav-tabs button.active {
+            color: var(--accent);
+            border-color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(27, 31, 35, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: var(--shadow);
+        }
+
+        .modal h2 {
+            margin-top: 0;
+        }
+
+        .modal-close {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--muted);
+        }
+
+        .modal-close:hover {
+            color: #24292e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ Padrão Facade - Sistema de Cafeteria</h1>
+            <p class="header-description">
+                Entenda como o padrão de design Facade simplifica a complexidade de subsistemas através de uma interface única e elegante
+            </p>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">Subsistemas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">1</div>
+                    <div class="stat-label">Facade</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">Testes</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Sucesso</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎮 Simulador Interativo</h2>
+            <p style="margin-bottom: 16px;">
+                Teste o padrão Facade em ação. Use os botões para simular a preparação de bebidas e veja como a Facade gerencia toda a complexidade.
+            </p>
+
+            <div class="nav-tabs">
+                <button class="nav-btn active" data-tab="simulation">Simulação</button>
+                <button class="nav-btn" data-tab="flow">Fluxo de Execução</button>
+            </div>
+
+            <div id="simulation" class="tab-content active">
+                <div class="two-column">
+                    <div class="simulation-box">
+                        <h3>Cenários de Teste</h3>
+                        <p>Explore diferentes cenários de preparação de bebidas:</p>
+                        <div style="margin-top: 12px;">
+                            <div style="margin-bottom: 12px;">
+                                <button class="secondary" onclick="simulateSuccess()">✅ Bebida Perfeita</button>
+                                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Sem erros em nenhuma etapa</p>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <button class="warning" onclick="simulateErrorMoagem()">⚠️ Erro na Moagem</button>
+                                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Falha no processamento do café</p>
+                            </div>
+                            <div style="margin-bottom: 12px;">
+                                <button class="warning" onclick="simulateErrorXarope()">⚠️ Erro no Xarope</button>
+                                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Falha na adição de sabor</p>
+                            </div>
+                            <div>
+                                <button class="warning" onclick="simulateErrorComplementos()">⚠️ Erro nos Complementos</button>
+                                <p style="font-size: 0.8rem; color: var(--muted); margin-top: 6px;">Falha nos aditivos</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="console-section">
+                        <h3>📋 Resultado da Execução</h3>
+                        <div class="output-panel">
+                            <div class="output-line info">&gt; Sistema pronto para simulação...</div>
+                            <div class="output-line" style="color: #6a737d;">Clique em um cenário acima para executar</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flow" class="tab-content">
+                <h3>Fluxo Detalhado de Execução</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <strong>Cliente chama bebida.preparar()</strong>
+                            <p>O cliente não precisa conhecer a complexidade interna. Apenas chama um método simples.</p>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <strong>Bebida delega para BebidaFacade</strong>
+                            <p>A classe Bebida não trata a lógica, apenas delegação. A Facade concentra toda a inteligência.</p>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <strong>Facade valida Moagem</strong>
+                            <p>Primeira etapa: verifica se há erros registrados na moagem dos grãos de café.</p>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <strong>Facade valida Xarope</strong>
+                            <p>Segunda etapa: verifica se há erros registrados na adição de xarope.</p>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <strong>Facade valida Complementos</strong>
+                            <p>Terceira etapa: verifica se há erros registrados na adição de complementos.</p>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <strong>Retorna resultado</strong>
+                            <p>true se todos os passos passaram, false se algum erro foi encontrado. Simples e claro!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📖 O que é o Padrão Facade?</h2>
+            <p>
+                O <strong>Facade</strong> é um padrão estrutural que fornece uma interface simplificada para um conjunto complexo de classes,
+                interfaces e subsistemas. Ele reduz a complexidade escondendo a lógica interna e apresentando uma única porta de entrada.
+            </p>
+            <p>
+                <strong>Analogia Real:</strong> Assim como o balcão de uma cafeteria fornece uma interface única para o cliente encomendar uma bebida,
+                sem que ele precise conhecer todos os detalhes de como o café é preparado (moagem, xarope, complementos), o padrão Facade faz o mesmo
+                com classes complexas.
+            </p>
+
+            <div class="concept-grid">
+                <div class="concept">
+                    <strong>🎯 Propósito</strong>
+                    <p>Simplificar a interação com subsistemas complexos através de uma interface unificada</p>
+                </div>
+                <div class="concept">
+                    <strong>🔗 Relação</strong>
+                    <p>Atua como intermediário entre o cliente e um conjunto de classes relacionadas</p>
+                </div>
+                <div class="concept">
+                    <strong>🛡️ Proteção</strong>
+                    <p>Encapsula detalhes de implementação, permitindo mudanças internas sem afetar clientes</p>
+                </div>
+                <div class="concept">
+                    <strong>📦 Desacoplamento</strong>
+                    <p>Reduz dependências entre módulos, melhorando a manutenibilidade do código</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>✨ Vantagens do Padrão Facade</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎯</div>
+                    <div class="benefit-title">Simplicidade</div>
+                    <div class="benefit-description">Clientes usam uma interface simples em vez de múltiplas classes complexas</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔄</div>
+                    <div class="benefit-title">Flexibilidade</div>
+                    <div class="benefit-description">Mudanças internas nos subsistemas não afetam o código cliente</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">📦</div>
+                    <div class="benefit-title">Desacoplamento</div>
+                    <div class="benefit-description">Reduz dependências e torna o sistema mais modular e testável</div>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🚀</div>
+                    <div class="benefit-title">Performance</div>
+                    <div class="benefit-description">Possibilita otimizações internas sem impacto na interface pública</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🔍 Comparação: Com vs Sem Facade</h2>
+            <div class="comparison-grid">
+                <div class="approach bad">
+                    <div class="approach-title">❌ Sem Facade (Problema)</div>
+                    <p><strong>Código cliente acoplado e complexo:</strong></p>
+                    <div class="code-block">
+// Cliente precisa conhecer<br>
+// e usar 3 subsistemas<br>
+Moagem moagem = Moagem.getInstancia();<br>
+moagem.addBebidaComErro(bebida);<br>
+<br>
+Xarope xarope = Xarope.getInstancia();<br>
+xarope.addBebidaComErro(bebida);<br>
+<br>
+Complementos comp =<br>
+  Complementos.getInstancia();<br>
+comp.addBebidaComErro(bebida);<br>
+<br>
+if (moagem.verificarErro(bebida) ||<br>
+    xarope.verificarErro(bebida) ||<br>
+    comp.verificarErro(bebida)) {<br>
+    // erro<br>
+}
+                    </div>
+                    <p style="color: #d73a49; font-size: 0.85rem; margin-top: 8px;">
+                        ⚠️ Complexo, repetitivo e frágil a mudanças
+                    </p>
+                </div>
+                <div class="approach good">
+                    <div class="approach-title">✅ Com Facade (Solução)</div>
+                    <p><strong>Interface simples e limpa:</strong></p>
+                    <div class="code-block">
+// Cliente usa apenas a Facade<br>
+// sem conhecer os detalhes internos<br>
+Bebida bebida = new Bebida();<br>
+<br>
+boolean resultado =<br>
+  bebida.preparar();<br>
+<br>
+if (!resultado) {<br>
+    // erro na preparação<br>
+}<br>
+<br>
+<br>
+<br>
+                    </div>
+                    <p style="color: #28a745; font-size: 0.85rem; margin-top: 8px;">
+                        ✓ Simples, limpo e resiliente
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🏗️ Estrutura no Nosso Projeto</h2>
+            <div class="two-column">
+                <div>
+                    <h3>Componentes da Arquitetura</h3>
+                    <div class="flow-diagram">
+                        <div class="flow-step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <strong>Bebida</strong>
+                                <p>Classe principal que o cliente interage. Simples e com um método claro: preparar()</p>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <strong>BebidaFacade</strong>
+                                <p>A fachada que coordena todos os subsistemas. Encapsula toda a complexidade de verificação</p>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <strong>Etapa (Abstrata)</strong>
+                                <p>Define a interface comum para todos os subsistemas de processamento</p>
+                            </div>
+                        </div>
+                        <div class="flow-step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <strong>Moagem, Xarope, Complementos</strong>
+                                <p>Implementações concretas do padrão Singleton. Cada uma gerencia sua etapa de preparação</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3>Diagrama Visual</h3>
+                    <div class="diagram">
+                        <div class="diagram-box">Cliente</div>
+                        <div class="diagram-arrow">↓ chama preparar()</div>
+                        <div class="diagram-box">Bebida</div>
+                        <div class="diagram-arrow">↓ delega para</div>
+                        <div class="diagram-box">BebidaFacade</div>
+                        <div class="diagram-arrow">↓ valida em paralelo</div>
+                        <div style="display: flex; gap: 8px; justify-content: center;">
+                            <div class="diagram-box" style="flex: 1;">Moagem</div>
+                            <div class="diagram-box" style="flex: 1;">Xarope</div>
+                            <div class="diagram-box" style="flex: 1;">Complementos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>💡 Casos de Uso Práticos</h2>
+            <div class="concept-grid">
+                <div class="concept">
+                    <strong>🏪 E-commerce</strong>
+                    <p>Uma Facade gerencia pagamento, estoque, entrega e notificações como um único processo de pedido</p>
+                </div>
+                <div class="concept">
+                    <strong>🏥 Sistemas Médicos</strong>
+                    <p>Facade coordena consultas, exames, registros e faturamento através de uma interface unificada</p>
+                </div>
+                <div class="concept">
+                    <strong>📱 APIs REST</strong>
+                    <p>Controladores atuam como Facades, simplificando requisições complexas para múltiplos serviços</p>
+                </div>
+                <div class="concept">
+                    <strong>🎮 Game Engines</strong>
+                    <p>Uma Facade gerencia gráficos, áudio, física e IA como um sistema unificado de jogo</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📝 Implementação no Projeto</h2>
+            <p>Veja como o padrão está implementado em nosso sistema de cafeteria:</p>
+
+            <h3 style="margin-top: 16px;">Classe Bebida (Cliente)</h3>
+            <div class="code-block">
+public class Bebida {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public boolean preparar() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return BebidaFacade.verificarPreparacaoBebida(this);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}
+            </div>
+
+            <h3 style="margin-top: 16px;">BebidaFacade (A Fachada)</h3>
+            <div class="code-block">
+public class BebidaFacade {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public static boolean verificarPreparacaoBebida(Bebida bebida) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (Moagem.getInstancia().verificarBebidaComErro(bebida))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (Xarope.getInstancia().verificarBebidaComErro(bebida))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;if (Complementos.getInstancia().verificarBebidaComErro(bebida))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return false;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return true;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}
+            </div>
+
+            <h3 style="margin-top: 16px;">Etapa Abstrata (Subsistemas Base)</h3>
+            <div class="code-block">
+public abstract class Etapa {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;private List&lt;Bebida&gt; bebidasComErro = new ArrayList&lt;&gt;();<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public void addBebidaComErro(Bebida bebida) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;this.bebidasComErro.add(bebida);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public boolean verificarBebidaComErro(Bebida bebida) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return this.bebidasComErro.contains(bebida);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}
+            </div>
+
+            <h3 style="margin-top: 16px;">Subsistemas Concretos (Singleton)</h3>
+            <div class="code-block">
+public class Moagem extends Etapa {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;private static Moagem moagem = new Moagem();<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;private Moagem() {}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;public static Moagem getInstancia() {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return moagem;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🧪 Testes Unitários</h2>
+            <p>Nosso projeto inclui 4 testes completos que validam o padrão Facade:</p>
+
+            <div class="concept-grid">
+                <div class="concept">
+                    <strong>✅ Teste 1: Erro Moagem</strong>
+                    <p>Valida que a Facade detecta corretamente erros na etapa de moagem</p>
+                </div>
+                <div class="concept">
+                    <strong>✅ Teste 2: Erro Xarope</strong>
+                    <p>Valida que a Facade detecta corretamente erros na etapa de xarope</p>
+                </div>
+                <div class="concept">
+                    <strong>✅ Teste 3: Erro Complementos</strong>
+                    <p>Valida que a Facade detecta corretamente erros na etapa de complementos</p>
+                </div>
+                <div class="concept">
+                    <strong>✅ Teste 4: Sem Erro</strong>
+                    <p>Valida que a Facade retorna sucesso quando não há erros</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 16px; background: #e5f5e5; border-left: 3px solid var(--success); padding: 12px; border-radius: 4px;">
+                <p style="margin: 0; color: #155e15; font-weight: 600;">✓ BUILD SUCCESS</p>
+                <p style="margin: 0; color: #155e15; font-size: 0.85rem;">Todos os 4 testes passaram com sucesso!</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>🎯 Quando Usar o Padrão Facade</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div style="border-left: 3px solid var(--success); padding-left: 12px;">
+                    <h4 style="color: var(--success); margin-top: 0;">✅ Use Facade quando:</h4>
+                    <ul style="margin: 8px 0; padding-left: 16px; font-size: 0.9rem;">
+                        <li>Precisa simplificar uma subsistema complexo</li>
+                        <li>Tem múltiplas classes que trabalham em conjunto</li>
+                        <li>Quer desacoplar código cliente de implementações</li>
+                        <li>Precisa fornecer uma interface única e consistente</li>
+                        <li>Deseja facilitar testes e manutenção</li>
+                    </ul>
+                </div>
+                <div style="border-left: 3px solid var(--danger); padding-left: 12px;">
+                    <h4 style="color: var(--danger); margin-top: 0;">❌ Evite Facade quando:</h4>
+                    <ul style="margin: 8px 0; padding-left: 16px; font-size: 0.9rem;">
+                        <li>Só há uma classe simples envolvida</li>
+                        <li>O cliente precisa de controle fino</li>
+                        <li>A Facade se torna mais complexa que a solução</li>
+                        <li>Causa overhead desnecessário</li>
+                        <li>Pode esconder problemas de design</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📚 Resumo e Próximos Passos</h2>
+            <p>
+                O padrão Facade é uma ferramenta poderosa para gerenciar complexidade em sistemas de software.
+                Ao fornecer uma interface simples para subsistemas complexos, você consegue:
+            </p>
+            <ul style="font-size: 0.95rem; line-height: 1.8;">
+                <li><strong>Melhorar legibilidade:</strong> Código cliente fica mais limpo e compreensível</li>
+                <li><strong>Facilitar manutenção:</strong> Mudanças internas não afetam o resto do sistema</li>
+                <li><strong>Aumentar reutilização:</strong> A Facade pode ser usada em múltiplos contextos</li>
+                <li><strong>Simplificar testes:</strong> Teste uma interface simples em vez de múltiplas classes</li>
+                <li><strong>Reduzir acoplamento:</strong> Classes se tornam mais independentes</li>
+            </ul>
+
+            <div style="margin-top: 16px; padding: 12px; background: linear-gradient(135deg, #e5f5e5, #f0f8f0); border-radius: 6px; border-left: 3px solid var(--success);">
+                <p style="margin: 0; color: #155e15; font-weight: 600;">🚀 Próximas Melhorias Possíveis:</p>
+                <p style="margin: 4px 0; color: #155e15; font-size: 0.9rem;">
+                    Adicionar logging, cache, tratamento de erros avançado, padrão Chain of Responsibility, ou integração com banco de dados
+                </p>
+            </div>
+        </div>
+
+        <div style="text-align: center; padding: 24px; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); margin-top: 24px;">
+            <p>Padrão Facade - Sistema de Cafeteria © 2025</p>
+            <p>Uma implementação educacional do padrão de design Facade em Java</p>
+        </div>
+    </div>
+
+    <script>
+        let outputPanel = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            outputPanel = document.querySelector('.output-panel');
+            setupTabs();
+        });
+
+        function setupTabs() {
+            const tabButtons = document.querySelectorAll('.nav-btn');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    showTab(tabName);
+                    tabButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function showTab(tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function clearOutput() {
+            outputPanel.innerHTML = '';
+        }
+
+        function addOutput(message, type = 'info') {
+            const line = document.createElement('div');
+            line.className = `output-line ${type}`;
+            line.textContent = message;
+            outputPanel.appendChild(line);
+            outputPanel.scrollTop = outputPanel.scrollHeight;
+        }
+
+        function simulateSuccess() {
+            clearOutput();
+            addOutput('> Iniciando preparação da bebida...', 'info');
+            
+            setTimeout(() => {
+                addOutput('> Validando Moagem...', 'info');
+                addOutput('  ✓ Moagem OK - Grãos moídos perfeitamente', 'success');
+            }, 300);
+
+            setTimeout(() => {
+                addOutput('> Validando Xarope...', 'info');
+                addOutput('  ✓ Xarope OK - Sabor adicionado com sucesso', 'success');
+            }, 600);
+
+            setTimeout(() => {
+                addOutput('> Validando Complementos...', 'info');
+                addOutput('  ✓ Complementos OK - Leite e açúcar adicionados', 'success');
+            }, 900);
+
+            setTimeout(() => {
+                addOutput('', 'info');
+                addOutput('═══════════════════════════════════════', 'success');
+                addOutput('✓ BEBIDA PREPARADA COM SUCESSO!', 'success');
+                addOutput('═══════════════════════════════════════', 'success');
+                addOutput('Resultado: true - Sem erros', 'success');
+            }, 1200);
+        }
+
+        function simulateErrorMoagem() {
+            clearOutput();
+            addOutput('> Iniciando preparação da bebida...', 'info');
+            
+            setTimeout(() => {
+                addOutput('> Validando Moagem...', 'info');
+                addOutput('  ✗ ERRO NA MOAGEM - Grãos não moídos', 'error');
+            }, 300);
+
+            setTimeout(() => {
+                addOutput('', 'info');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('✗ PREPARAÇÃO ABORTADA!', 'error');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('Motivo: Erro detectado na etapa de Moagem', 'error');
+                addOutput('Resultado: false - Validação falhou', 'error');
+            }, 600);
+        }
+
+        function simulateErrorXarope() {
+            clearOutput();
+            addOutput('> Iniciando preparação da bebida...', 'info');
+            
+            setTimeout(() => {
+                addOutput('> Validando Moagem...', 'info');
+                addOutput('  ✓ Moagem OK - Grãos moídos perfeitamente', 'success');
+            }, 300);
+
+            setTimeout(() => {
+                addOutput('> Validando Xarope...', 'info');
+                addOutput('  ✗ ERRO NO XAROPE - Sabor não disponível', 'error');
+            }, 600);
+
+            setTimeout(() => {
+                addOutput('', 'info');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('✗ PREPARAÇÃO ABORTADA!', 'error');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('Motivo: Erro detectado na etapa de Xarope', 'error');
+                addOutput('Resultado: false - Validação falhou', 'error');
+            }, 900);
+        }
+
+        function simulateErrorComplementos() {
+            clearOutput();
+            addOutput('> Iniciando preparação da bebida...', 'info');
+            
+            setTimeout(() => {
+                addOutput('> Validando Moagem...', 'info');
+                addOutput('  ✓ Moagem OK - Grãos moídos perfeitamente', 'success');
+            }, 300);
+
+            setTimeout(() => {
+                addOutput('> Validando Xarope...', 'info');
+                addOutput('  ✓ Xarope OK - Sabor adicionado com sucesso', 'success');
+            }, 600);
+
+            setTimeout(() => {
+                addOutput('> Validando Complementos...', 'info');
+                addOutput('  ✗ ERRO NOS COMPLEMENTOS - Leite indisponível', 'error');
+            }, 900);
+
+            setTimeout(() => {
+                addOutput('', 'info');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('✗ PREPARAÇÃO ABORTADA!', 'error');
+                addOutput('═══════════════════════════════════════', 'error');
+                addOutput('Motivo: Erro detectado na etapa de Complementos', 'error');
+                addOutput('Resultado: false - Validação falhou', 'error');
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
